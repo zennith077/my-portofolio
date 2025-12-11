@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portofolio Trading</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            left: -280px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            border-right: 1px solid #2a2a2a;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            padding: 40px 30px;
+            border-bottom: 1px solid #2a2a2a;
+            background: #000000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            position: relative;
+        }
+
+        .logo-icon::before,
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            background: #ffffff;
+        }
+
+        .logo-icon::before {
+            width: 4px;
+            height: 100%;
+            left: 0;
+            top: 0;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-icon::after {
+            width: 4px;
+            height: 100%;
+            right: 0;
+            top: 0;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: #ffffff;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .logo h2 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 30px 0;
+        }
+
+        .sidebar-menu li {
+            margin: 5px 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 18px 30px;
+            color: #b0b0b0;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: #ffffff;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover::before,
+        .sidebar-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-icon {
+            margin-right: 15px;
+            width: 24px;
+            height: 24px;
+            position: relative;
+        }
+
+        /* Icon Lines */
+        /* Portfolio Icon - Chart bars */
+        .icon-portfolio::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 60%;
+            background: currentColor;
+            left: 2px;
+            bottom: 0;
+        }
+
+        .icon-portfolio::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 100%;
+            background: currentColor;
+            right: 2px;
+            bottom: 0;
+        }
+
+        /* Deposit Icon - Plus sign */
+        .icon-deposit::before {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: currentColor;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        .icon-deposit::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: currentColor;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Withdraw Icon - Minus sign */
+        .icon-withdraw::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: currentColor;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Logout Icon - Arrow out box */
+        .icon-logout::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-radius: 3px;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .icon-logout::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 2px;
+            background: currentColor;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #0a0a0a;
+        }
+
+        .main-content.shifted {
+            margin-left: 280px;
+        }
+
+        .page {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .menu-toggle {
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+            color: #000000;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .menu-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 255, 255, 0.25);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff 0%, #b0b0b0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #000000;
+            border: 2px solid #2a2a2a;
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, #ffffff 0%, #e8e8e8 100%);
+            border-radius: 24px;
+            padding: 50px;
+            margin-bottom: 50px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #000000 0%, #ffffff 50%, #000000 100%);
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .balance-label {
+            color: #666666;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+
+        .toggle-balance {
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-balance:hover {
+            background: #1a1a1a;
+            transform: scale(1.05);
+        }
+
+        .balance-amount {
+            font-size: 56px;
+            font-weight: 800;
+            color: #000000;
+            margin: 15px 0;
+            letter-spacing: -1px;
+            transition: all 0.3s ease;
+        }
+
+        .balance-amount.hidden {
+            filter: blur(12px);
+            user-select: none;
+        }
+
+        .balance-subtitle {
+            color: #666666;
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* Stocks Section */
+        .section-title {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .stock-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stock-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffffff, transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stock-card:hover::before {
+            opacity: 1;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-8px);
+            border-color: #3a3a3a;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .stock-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .stock-symbol {
+            background: linear-gradient(135deg, #ffffff 0%, #c0c0c0 100%);
+            color: #000000;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .stock-price {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 20px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .stock-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .stock-change.positive {
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .stock-change.negative {
+            color: #ff4444;
+            background: rgba(255, 68, 68, 0.1);
+        }
+
+        .stock-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #808080;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 17px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        /* Deposit/Withdraw Pages */
+        .form-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 24px;
+            padding: 50px;
+        }
+
+        .form-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            color: #b0b0b0;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        .form-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
+            color: #000000;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .form-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 260px;
+                left: -260px;
+            }
+
+            .main-content.shifted {
+                margin-left: 260px;
+            }
+
+            .page {
+                padding: 20px;
+            }
+
+            .balance-card {
+                padding: 30px;
+            }
+
+            .balance-amount {
+                font-size: 40px;
+            }
+
+            .stocks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-container {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <div class="logo-line"></div>
+                    </div>
+                    <h2>TRADING</h2>
+                </div>
+            </div>
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="#" class="menu-link active" data-page="portfolio">
+                        <span class="menu-icon icon-portfolio"></span>
+                        <span>Portfolio</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link" data-page="deposit">
+                        <span class="menu-icon icon-deposit"></span>
+                        <span>Deposit</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link" data-page="withdraw">
+                        <span class="menu-icon icon-withdraw"></span>
+                        <span>Withdraw</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-link" data-page="logout">
+                        <span class="menu-icon icon-logout"></span>
+                        <span>Keluar</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Portfolio Page -->
+            <div class="page active" id="portfolio-page">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        ☰ MENU
+                    </button>
+                    <div class="user-info">
+                        <span class="user-name">R4ii Portofolio</span>
+                        <div class="user-avatar">TP</div>
+                    </div>
+                </div>
+
+                <div class="balance-card">
+                    <div class="balance-header">
+                        <span class="balance-label">Total Saldo</span>
+                        <button class="toggle-balance" onclick="toggleBalance()">
+                            <span id="toggleText">SEMBUNYIKAN</span>
+                        </button>
+                    </div>
+                    <div class="balance-amount" id="balanceAmount">
+                        Rp 1,458,000
+                    </div>
+                    <div class="balance-subtitle">Portfolio Trading Anda</div>
+                </div>
+
+                <div class="stocks-section">
+                    <h2 class="section-title">Aset Investasi</h2>
+                    <div class="stocks-grid">
+                        <div class="stock-card">
+                            <div class="stock-header">
+                                <div class="stock-name">Bank BCA</div>
+                                <div class="stock-symbol">BBCA</div>
+                            </div>
+                            <div class="stock-price">Rp 9,450</div>
+                            <div class="stock-change positive">
+                                ▲ +125 (+1.34%)
+                            </div>
+                            <div class="stock-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Jumlah Lot</span>
+                                    <span class="stat-value">10 Lot</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Nilai</span>
+                                    <span class="stat-value">Rp 60.2M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card">
+                            <div class="stock-header">
+                                <div class="stock-name">Apple Inc</div>
+                                <div class="stock-symbol">AAPL</div>
+                            </div>
+                            <div class="stock-price">$195.50</div>
+                            <div class="stock-change positive">
+                                ▲ +2.30 (+1.19%)
+                            </div>
+                            <div class="stock-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Jumlah Saham</span>
+                                    <span class="stat-value">2 Lot</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Nilai</span>
+                                    <span class="stat-value">$29,325</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card">
+                            <div class="stock-header">
+                                <div class="stock-name">Mas antam</div>
+                                <div class="stock-symbol">ANTM</div>
+                            </div>
+                            <div class="stock-price">Rp 1,840</div>
+                            <div class="stock-change negative">
+                                ▼ -25 (-1.34%)
+                            </div>
+                            <div class="stock-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Jumlah Lot</span>
+                                    <span class="stat-value">4Lot</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Nilai</span>
+                                    <span class="stat-value">Rp 18.4M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stock-card">
+                            <div class="stock-header">
+                                <div class="stock-name">Telkom Indonesia</div>
+                                <div class="stock-symbol">TLKM</div>
+                            </div>
+                            <div class="stock-price">Rp 3,680</div>
+                            <div class="stock-change positive">
+                                ▲ +40 (+1.10%)
+                            </div>
+                            <div class="stock-stats">
+                                <div class="stat-item">
+                                    <span class="stat-label">Jumlah Lot</span>
+                                    <span class="stat-value">5 Lot</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-label">Total Nilai</span>
+                                    <span class="stat-value">Rp 27.6M</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deposit Page -->
+            <div class="page" id="deposit-page">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        ☰ MENU
+                    </button>
+                    <div class="user-info">
+                        <span class="user-name">Trader Pro</span>
+                        <div class="user-avatar">TP</div>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h2 class="form-title">Deposit Dana</h2>
+                    <form onsubmit="handleDeposit(event)">
+                        <div class="form-group">
+                            <label class="form-label">Jumlah Deposit</label>
+                            <input type="number" class="form-input" placeholder="Masukkan jumlah deposit" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Metode Pembayaran</label>
+                            <select class="form-input" required>
+                                <option value="">Pilih metode pembayaran</option>
+                                <option value="bank">Transfer Bank</option>
+                                <option value="ewallet">E-Wallet</option>
+                                <option value="crypto">Cryptocurrency</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Catatan (Opsional)</label>
+                            <textarea class="form-input" rows="4" placeholder="Tambahkan catatan jika diperlukan"></textarea>
+                        </div>
+                        <button type="submit" class="form-button">Proses Deposit</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Withdraw Page -->
+            <div class="page" id="withdraw-page">
+                <div class="header">
+                    <button class="menu-toggle" onclick="toggleSidebar()">
+                        ☰ MENU
+                    </button>
+                    <div class="user-info">
+                        <span class="user-name">Trader Pro</span>
+                        <div class="user-avatar">TP</div>
+                    </div>
+                </div>
+
+                <div class="form-container">
+                    <h2 class="form-title">Withdraw Dana</h2>
+                    <form onsubmit="handleWithdraw(event)">
+                        <div class="form-group">
+                            <label class="form-label">Jumlah Withdraw</label>
+                            <input type="number" class="form-input" placeholder="Masukkan jumlah withdraw" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tujuan Withdraw</label>
+                            <select class="form-input" required>
+                                <option value="">Pilih tujuan withdraw</option>
+                                <option value="bank">Rekening Bank</option>
+                                <option value="ewallet">E-Wallet</option>
+                                <option value="crypto">Cryptocurrency Wallet</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nomor Rekening / Wallet</label>
+                            <input type="text" class="form-input" placeholder="Masukkan nomor tujuan" required>
+                        </div>
+                        <button type="submit" class="form-button">Proses Withdraw</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balanceVisible = true;
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            const overlay = document.getElementById('overlay');
+            
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('shifted');
+            overlay.classList.toggle('active');
+        }
+
+        function toggleBalance() {
+            const balanceAmount = document.getElementById('balanceAmount');
+            const toggleText = document.getElementById('toggleText');
+            
+            balanceVisible = !balanceVisible;
+            
+            if (balanceVisible) {
+                balanceAmount.textContent = 'Rp 1,358,000';
+                balanceAmount.classList.remove('hidden');
+                toggleText.textContent = 'SEMBUNYIKAN';
+            } else {
+                balanceAmount.textContent = '••••••••••';
+                balanceAmount.classList.add('hidden');
+                toggleText.textContent = 'TAMPILKAN';
+            }
+        }
+
+        function switchPage(pageName) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            const targetPage = document.getElementById(pageName + '-page');
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+
+            const menuLinks = document.querySelectorAll('.menu-link');
+            menuLinks.forEach(link => link.classList.remove('active'));
+            
+            const activeLink = document.querySelector(`[data-page="${pageName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+        }
+
+        document.querySelectorAll('.menu-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const page = this.getAttribute('data-page');
+                
+                if (page === 'logout') {
+                    if (confirm('Apakah Anda yakin ingin keluar?')) {
+                        alert('Terima kasih! Anda telah keluar dari sistem.');
+                        window.location.reload();
+                    }
+                } else {
+                    switchPage(page);
+                }
+            });
+        });
+
+        function handleDeposit(e) {
+            e.preventDefault();
+            alert('Deposit berhasil diajukan! Tim kami akan segera memproses permintaan Anda.');
+            e.target.reset();
+        }
+
+        function handleWithdraw(e) {
+            e.preventDefault();
+            alert('Withdraw berhasil diajukan! Dana akan diproses dalam 1-3 hari kerja.');
+            e.target.reset();
+        }
+
+        document.getElementById('overlay').addEventListener('click', function() {
+            if (document.getElementById('sidebar').classList.contains('active')) {
+                toggleSidebar();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar.classList.contains('active')) {
+                    toggleSidebar();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
